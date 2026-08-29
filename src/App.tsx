@@ -65,8 +65,11 @@ function App() {
   }, [])
 
   useEffect(() => {
-    if (mode === 'online') void loadOnlineProblems()
-  }, [mode, loadOnlineProblems])
+    const initialLoad = window.setTimeout(() => {
+      void loadOnlineProblems()
+    }, 0)
+    return () => window.clearTimeout(initialLoad)
+  }, [loadOnlineProblems])
 
   const handleNext = useCallback(() => {
     if (mode === 'local') {
@@ -125,9 +128,11 @@ function App() {
   }, [feedback, handleNext, handleSubmit, mode, problem])
 
   const handleModeChange = (nextMode: PracticeMode) => {
+    requestId.current += 1
     setMode(nextMode)
     setOnlineQueue([])
     if (nextMode === 'local') showLocalProblem()
+    else void loadOnlineProblems()
   }
   const handleDifficultyChange = (nextDifficulty: Difficulty) => {
     setDifficulty(nextDifficulty)

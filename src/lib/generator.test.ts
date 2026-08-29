@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { generateArithmeticProblem, type Difficulty } from './generator'
+import {
+  difficultyRanges,
+  generateArithmeticProblem,
+  type ArithmeticOperation,
+  type Difficulty,
+} from './generator'
 
 function expressionParts(expression: string): [number, string, number] {
   const [left, operation, right] = expression.split(' ')
@@ -27,16 +32,38 @@ describe('generateArithmeticProblem', () => {
   })
 
   it('respects operand ranges for each difficulty', () => {
-    const limits: Record<Difficulty, number> = { easy: 10, medium: 50, hard: 200 }
-    for (const difficulty of Object.keys(limits) as Difficulty[]) {
+    const maxForOperation = (difficulty: Difficulty, operation: string): number => {
+      const range = difficultyRanges[difficulty]
+      const limits: Record<ArithmeticOperation, number> = {
+        '+': range.additionMax,
+        '-': range.subtractionMax,
+        '×': range.multiplicationMax,
+        '÷': range.divisionMax,
+      }
+      return limits[operation as ArithmeticOperation]
+    }
+
+    for (const difficulty of Object.keys(difficultyRanges) as Difficulty[]) {
       for (let index = 0; index < 100; index += 1) {
-        const [left, , right] = expressionParts(generateArithmeticProblem(difficulty).expression)
+        const [left, operation, right] = expressionParts(
+          generateArithmeticProblem(difficulty).expression,
+        )
+        const maximum = maxForOperation(difficulty, operation)
         expect(left).toBeGreaterThanOrEqual(1)
         expect(right).toBeGreaterThanOrEqual(1)
-        expect(left).toBeLessThanOrEqual(limits[difficulty] * (difficulty === 'hard' ? 1 : 1))
-        expect(right).toBeLessThanOrEqual(limits[difficulty])
+        expect(left).toBeLessThanOrEqual(maximum)
+        expect(right).toBeLessThanOrEqual(maximum)
       }
     }
+  })
+
+  it('supports an injectable deterministic random source', () => {
+    const rng = () => 0
+    const first = generateArithmeticProblem('easy', rng)
+    const second = generateArithmeticProblem('easy', rng)
+    expect(first).toEqual(second)
+    expect(first.expression).toBe('1 + 1')
+    expect(first.answer).toBe(2)
   })
 
   it('always generates exact integer division', () => {

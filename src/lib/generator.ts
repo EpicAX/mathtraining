@@ -10,14 +10,14 @@ export interface ArithmeticProblem {
   difficulty: Difficulty
 }
 
-interface DifficultyRange {
+export interface DifficultyRange {
   additionMax: number
   multiplicationMax: number
   subtractionMax: number
   divisionMax: number
 }
 
-const ranges: Record<Difficulty, DifficultyRange> = {
+export const difficultyRanges: Record<Difficulty, DifficultyRange> = {
   easy: {
     additionMax: 10,
     multiplicationMax: 10,
@@ -49,7 +49,7 @@ export function generateArithmeticProblem(
   rng: RandomSource = Math.random,
 ): ArithmeticProblem {
   const operation = operations[integerBetween(0, operations.length - 1, rng)]
-  const range = ranges[difficulty]
+  const range = difficultyRanges[difficulty]
   let left: number
   let right: number
   let answer: number
