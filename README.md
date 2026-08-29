@@ -11,6 +11,8 @@ npm install
 npm run dev
 ```
 
+Node.js 20.19+ or Node.js 22 is required.
+
 Create a production build or run the checks with:
 
 ```bash

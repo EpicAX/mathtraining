@@ -65,10 +65,7 @@ function App() {
   }, [])
 
   useEffect(() => {
-    const initialLoad = window.setTimeout(() => {
-      void loadOnlineProblems()
-    }, 0)
-    return () => window.clearTimeout(initialLoad)
+    void loadOnlineProblems()
   }, [loadOnlineProblems])
 
   const handleNext = useCallback(() => {
